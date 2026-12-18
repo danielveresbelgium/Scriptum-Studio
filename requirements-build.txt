@@ -1,0 +1,15 @@
+altgraph==0.17.5
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+packaging==26.4
+pefile==2024.8.26
+pillow==13.0.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+pypdfium2==5.15.2
+pyside6-essentials==6.12.1
+pywin32-ctypes==0.2.3
+setuptools==84.2.1
+shiboken6==6.12.1
+charset-normalizer==3.5.3
+reportlab==5.1.3

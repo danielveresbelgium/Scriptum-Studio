@@ -1,0 +1,17 @@
+[build-system]
+requires = ["uv_build==0.11.8"]
+build-backend = "uv_build"
+
+[project]
+name = "scriptum-studio"
+version = "0.6.0-beta"
+description = "Scriptum Studio for OCR, restoration and transcription"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+authors = [{name = "Daniel Vinck"}]
+license = "MIT"
+dependencies = ["reportlab==5.1.3", "charset-normalizer==3.5.3", "numpy==2.5.5", "opencv-python-headless==5.1.0.95", "PySide6-Essentials==6.12.1", "shiboken6==6.12.1", "Pillow==13.0.0", "pypdfium2==5.15.2"]
+
+[project.gui-scripts]
+scriptum-studio = "scriptum_studio.studio:main"
+
