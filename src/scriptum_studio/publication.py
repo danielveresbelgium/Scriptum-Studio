@@ -8,7 +8,7 @@ from .brand import APP, VERSION
 from .translations import tr2 as t
 from .projects import digest, load_image, enhance
 from .imaging import render
-from .records import readable
+from .records import readable, parse, tag, grid, tables, children, content
 from .restore_tools import inputs, settings, engine
 
 FIELDS = dict(
@@ -58,6 +58,43 @@ class Item:
     meta: str
     name: str
     incomplete: bool = False
+    structure: object = None
+
+    def parts(self, keep):
+        if self.structure is not None:
+            return self.structure
+        return blocks(self.text, keep)
+
+
+class Rows(list):
+    header = False
+
+
+def structured(xml):
+    # Keep real cell boundaries, including embedded newlines, tabs and pipes.
+    root = parse(xml)
+    if not tables(root):
+        return None
+
+    def visit(e):
+        if tag(e) == "Metadata":
+            return
+        if tag(e) == "Table":
+            rows = Rows(grid(e))
+            if rows and any(rows):
+                rows.header = any(c.get("role") == "header" for c in
+                                  children(children(e, "TableRow")[0], "TableCell"))
+                width = max(map(len, rows))
+                for row in rows:
+                    row.extend([""] * (width - len(row)))
+                yield rows
+            return
+        if tag(e) == "Line" or not len(e):
+            yield content(e)
+        else:
+            for child in e:
+                yield from visit(child)
+    return list(visit(root))
 
 
 def linked(project, r):
@@ -225,6 +262,9 @@ def prepare(project, records, content, opt):
                 meta,
                 f"{i:04d}_p{page:04d}_s{r.get('segment') or 0:03d}",
                 bool(draft),
+                structured(r.get("raw" if opt.original else "xml", ""))
+                if txt is not None and not draft and (opt.original or not r.get("independent"))
+                else None,
             )
         )
     return out
@@ -331,13 +371,13 @@ def webpage(items, o):
                 else ""
             )
             s += f'<article style="{style}">'
-            for block in blocks(a.text, o.breaks):
+            for block in a.parts(o.breaks):
                 if isinstance(block, str):
                     s += esc(block) + "\n"
                 else:
                     s += "<table>"
                     for idx, row in enumerate(block):
-                        tag = "td" if idx else "th"
+                        tag = "th" if not idx and getattr(block, "header", True) else "td"
                         s += (
                             "<tr>"
                             + "".join(f"<{tag}>{esc(v)}</{tag}>" for v in row)

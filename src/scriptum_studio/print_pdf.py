@@ -7,7 +7,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from .publication import blocks, split
+from .publication import split
 from .translations import tr2 as t
 
 
@@ -126,7 +126,7 @@ def pdf(items, o):
         if a.text is None:
             continue
         step = o.font * 1.42
-        for b in blocks(a.text, o.breaks):
+        for b in a.parts(o.breaks):
             if not isinstance(b, str) and width / len(b[0]) < o.font * 2.5:
                 y = new()
                 width, x = w, m
@@ -140,8 +140,9 @@ def pdf(items, o):
             cw = width / len(b[0])
             pad = min(3, max(0, (cw - o.font * 1.3) / 2))
             for i, row in enumerate(b):
-                cols = [list(wrap(v, cw - 2 * pad, o.font, i == 0)) for v in row]
-                count = max(map(len, cols))
+                heading = i == 0 and getattr(b, 'header', True)
+                cols = [list(wrap(v, cw - 2 * pad, o.font, heading)) for v in row]
+                count = max(1, max(map(len, cols)))
                 if y + step * count + 6 > bottom and step * count + 6 < bottom - m:
                     y = new()
                 off = 0
@@ -154,7 +155,7 @@ def pdf(items, o):
                         c.setFillColor("#dcece8")
                         c.setStrokeColor("#9ab6af")
                         c.setLineWidth(0.5)
-                        c.rect(x + j * cw, ph - y - height, cw, height, fill=int(not i))
+                        c.rect(x + j * cw, ph - y - height, cw, height, fill=int(heading))
                         for k, chars in enumerate(ls[off : off + n]):
                             line(chars, x + j * cw + pad, y + 3 + k * step, o.font)
                     off += n

@@ -3,7 +3,7 @@ from pathlib import Path
 import re,sys
 for edition in ("Standalone","Native"):
     for exe in ("ScriptumStudio.exe","OCRClient.exe"):
-        bundle=CArchiveReader(str(Path("dist/0.6.0-beta")/edition/exe))
+        bundle=CArchiveReader(str(Path("dist/0.6.1-beta")/edition/exe))
         pyz=bundle.open_embedded_archive("PYZ.pyz")
         forbidden=["torch","transformers","churro_ocr","bitsandbytes","huggingface_hub","accelerate","safetensors"]
         if edition=="Standalone":
@@ -17,5 +17,5 @@ for edition in ("Standalone","Native"):
             assert not re.search(rb"(sk-[a-zA-Z0-9_-]{32,}|hf_[A-Za-z0-9]{32,})",payload),name
         print(edition,exe,len(pyz.toc),"modules OK")
 for n in ("engine","fast","profiles"):
-    assert (Path(sys.argv[1])/"src/scriptum_studio"/(n+".py")).read_bytes()==(Path("dist/0.6.0-beta/Native/_internal/native")/(n+".py")).read_bytes()
+    assert (Path(sys.argv[1])/"src/scriptum_studio"/(n+".py")).read_bytes()==(Path("dist/0.6.1-beta/Native/_internal/native")/(n+".py")).read_bytes()
 print("Original native worker files identical")

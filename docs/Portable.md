@@ -8,7 +8,7 @@ Pak de hele map uit en start ScriptumStudio.exe. Kies Settings → Language → 
 
 Only the optional Native edition can use an existing independent BF16 backend. Configure its Python and local model in Settings. No models are supplied.
 
-# Scriptum Studio 0.6.0-beta
+# Scriptum Studio 0.6.1-beta
 
 ## Nederlands
 
@@ -27,3 +27,10 @@ Choose File → Export or Ctrl+E. Pick the saved transcript, content, scope and 
 Choose All linked segments and transcripts for batch output. All available pages includes every source page in image mode and the linked results in page order in combined mode, including revisions. Select separate files to get one automatically numbered file per item. Incomplete jobs are listed separately. Preview shows the PDF layout. Word and browsers may reflow content. ZIP contains matching PNG and UTF-8 text files. Existing files are preserved by adding a numeric suffix. General preferences are retained after export.
 
 
+
+
+## Tables in 0.6.1-beta
+
+External OCR users can select Historical Table OCR for registers. Check every row against the scan. Empty cells stay empty and [?] marks illegible writing. For older results, choose Table → Detect table from transcript. This runs locally. Convert text to table lets you choose a separator or keep one line per row. Review manual boundaries before export. Transcribe as table asks for confirmation before contacting the selected external server.
+
+Use the corrected version for table exports. The original XML remains unchanged. If you edit the reading text separately, it remains independent of table changes. Use the reset-from-XML action to resynchronize only if you no longer need those independent edits.

@@ -35,6 +35,7 @@ from .editor import Editor
 from .restore_tools import RestorationTools
 from .projects import PROJECTS, digest, dump, load_image, now, save
 from .records import readable
+from .table_import import corrected
 from .brand import AUTHOR, APP, VERSION, APP_ID, ICON, EDITION, NATIVE
 
 if NATIVE:
@@ -174,6 +175,13 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
         for editbox in (self.text, self.xml, self.raw, self.info, self.notes):
             editbox.setAcceptDrops(False)
         self.grid.installEventFilter(self)
+        self.table_hint = QLabel()
+        self.table_hint.setWordWrap(True)
+        self.table_actions = panel(
+            button("Tabel zoeken in transcriptie|Detect table from transcript", self.detect_table),
+            button("Tekst omzetten naar tabel|Convert text to table", lambda: self.detect_table(True)),
+            button("Als tabel transcriberen…|Transcribe as table…", self.transcribe_table),
+        )
         self.tabs.addTab(self.text, tr2(TAB_LABELS[0]))
         self.tabs.addTab(
             panel(
@@ -184,6 +192,8 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
                     button("↑", lambda: self.structure("up")),
                     button("↓", lambda: self.structure("down")),
                 ),
+                self.table_hint,
+                self.table_actions,
                 self.grid,
             ),
             tr2(TAB_LABELS[1]),
@@ -463,6 +473,7 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
                 self.grid.verticalHeaderItem(i).setToolTip(
                     statuses()[STATES.index(state)]
                 )
+        self.table_message()
         self.progress.retranslate()
         self.batch.retranslate()
         self.title()
@@ -846,8 +857,9 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
         self.refresh()
 
     def append(self, r):
+        xml = corrected(r["raw"])
         r.update(
-            xml=r["raw"], text=readable(r["raw"]), rows={}, links=[], independent=False
+            xml=xml, text=readable(xml), rows={}, links=[], independent=False
         )
         self.project["records"].append(r)
         self.refresh(len(self.project["records"]) - 1)

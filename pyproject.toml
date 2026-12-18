@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "scriptum-studio"
-version = "0.6.0-beta"
+version = "0.6.1-beta"
 description = "Scriptum Studio for OCR, restoration and transcription"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -14,4 +14,3 @@ dependencies = ["reportlab==5.1.3", "charset-normalizer==3.5.3", "numpy==2.5.5",
 
 [project.gui-scripts]
 scriptum-studio = "scriptum_studio.studio:main"
-

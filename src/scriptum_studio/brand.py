@@ -3,7 +3,7 @@ from pathlib import Path
 
 AUTHOR = "Daniel Vinck"
 APP = "Scriptum Studio"
-VERSION = "0.6.0-beta"
+VERSION = "0.6.1-beta"
 APP_ID = "ScriptumStudio.Portable"
 ICON = Path(__file__).with_name("studio.ico")
 FROZEN = getattr(sys, "frozen", False)

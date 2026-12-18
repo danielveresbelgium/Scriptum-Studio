@@ -3,7 +3,7 @@
 from io import BytesIO
 from html import escape
 from zipfile import ZipFile, ZIP_DEFLATED
-from .publication import blocks, split, png
+from .publication import split, png
 
 
 def word(items, o):
@@ -22,7 +22,7 @@ def word(items, o):
             + ("<w:b/>" if bold else "")
             + f'<w:color w:val="{color}"/><w:sz w:val="{18 if meta else 2 * o.font}"/></w:rPr>'
         )
-        text = escape(text).replace("\t", '</w:t><w:tab/><w:t xml:space="preserve">')
+        text = escape(text).replace("\n", '</w:t><w:br/><w:t xml:space="preserve">').replace("\t", '</w:t><w:tab/><w:t xml:space="preserve">')
         return (
             '<w:p><w:pPr><w:widowControl w:val="0"/><w:spacing w:after="'
             + ("120" if meta else "0")
@@ -33,7 +33,7 @@ def word(items, o):
             + "</w:t></w:r></w:p>"
         )
 
-    def table(rows, widths, framed):
+    def table(rows, widths, framed, header=True):
         border = "".join(
             f'<w:{e} w:val="single" w:sz="5" w:color="9AB6AF"/>'
             for e in ("top", "bottom", "left", "right", "insideH", "insideV")
@@ -48,11 +48,11 @@ def word(items, o):
         )
         for i, row in enumerate(rows):
             s += "<w:tr>"
-            if framed and not i:
+            if framed and header and not i:
                 s += "<w:trPr><w:tblHeader/></w:trPr>"
             for v, cell in zip(widths, row):
                 s += f'<w:tc><w:tcPr><w:tcW w:w="{v}" w:type="dxa"/>'
-                if framed and not i:
+                if framed and header and not i:
                     s += '<w:shd w:fill="DCECE8"/>'
                 s += (
                     "</w:tcPr>"
@@ -65,12 +65,13 @@ def word(items, o):
 
     def body(a, width):
         bits = []
-        for b in blocks(a.text, o.breaks):
+        for b in a.parts(o.breaks):
             if isinstance(b, str):
                 bits.append(para(b))
             else:
-                rows = [[para(c, i == 0) for c in r] for i, r in enumerate(b)]
-                bits.append(table(rows, [int(width / len(b[0]))] * len(b[0]), True))
+                header = getattr(b, 'header', True)
+                rows = [[para(c, header and i == 0) for c in r] for i, r in enumerate(b)]
+                bits.append(table(rows, [int(width / len(b[0]))] * len(b[0]), True, header))
         return "".join(bits)
 
     buf = BytesIO()

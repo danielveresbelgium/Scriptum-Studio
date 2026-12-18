@@ -80,5 +80,16 @@ def check():
     w.batch.picker.translate()
     assert w.batch.picker.configure.text() == "AI-instellingen"
     w.dirty = False
+    from .ai_ocr import document
+    assert w.batch.picker.variant.findText("Historical Table OCR") >= 0
+    sample = document("Name\tYear\tTown\nAda\t\tMill\nBen\t1887\t")
+    w.append(dict(raw=sample, source=path, page=1, box=[0,0,320,200], kind="crop"))
+    assert w.rec["raw"] == sample and w.grid.columnCount() == 3
+    assert w.grid.item(2, 2).text() == "" and w.grid.item(1, 2).text() == "Mill"
+    w.grid.item(1,1).setText("1886")
+    assert "1886" in w.rec["xml"] and w.rec["raw"] == sample
+    w.append(dict(raw=document("Plain text"), source=path, page=1, box=None))
+    assert w.table_hint.text() and not w.table_actions.isHidden()
+    w.dirty = False
     w.close()
     app.processEvents()

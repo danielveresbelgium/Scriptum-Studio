@@ -19,7 +19,7 @@ def element(e, name):
 def parse(s):
     try:
         return ET.fromstring(s)
-    except ET.ParseError:
+    except (ET.ParseError, ValueError):
         return None
 
 
@@ -74,6 +74,8 @@ def readable(s):
             return []
         if tag(e) == "TableRow":
             return ["\t".join(cell(c) for c in children(e, "TableCell"))]
+        if tag(e) == "Line" and not len(e):
+            return [e.text or ""]
         if tag(e) == "Line" or not len(e):
             return [content(e)]
         return [v for c in e for v in visit(c)]

@@ -4,8 +4,15 @@
 | --- | --- | --- |
 | Structured historical transcription | Stanford Churro-3B or Churro-3B GGUF profile | Verify HistoricalDocument XML, line order and table cells. |
 | Plain transcription | Vision-capable Gemma 4 with Generic | Compare names, punctuation, dates and uncertain characters. |
+| Historical registers | Historical Table OCR with Qwen4-35B-A3B UD-IQ4_XS via Strata Desktop | Compare the first and last cells of each row with the scan. |
 
-The author reports successful practical tests of both families through Unsloth. These observations apply to the setups tested. No accuracy or performance ranking is implied.
+## Choosing a table profile
+
+**Historical Table OCR** asks the external model for a single HTML table with one row per visible entry, explicit empty cells and header cells for visible headings. It asks for original spelling, no inferred dates or repeated surnames, and `[?]` for illegible characters. Review every prediction. The editor converts supported responses to Table, TableRow and TableCell elements in the working XML.
+
+**Generic Vision OCR** can also produce a table when the response contains consistently tab-separated rows. Native Churro and the external Churro profiles can supply structured XML directly.
+
+Live selection tests with Qwen4 through Strata preserved all three blank cells in a five-row, four-column synthetic register with both external profiles. The table regression tests for Churro and Gemma 4 used fixtures and simulated responses. The author previously reported successful OCR tests of Churro-3B and Gemma 4 through Unsloth. These observations apply to the setups tested. No accuracy or performance ranking is implied.
 
 ## Model and quantization selection
 

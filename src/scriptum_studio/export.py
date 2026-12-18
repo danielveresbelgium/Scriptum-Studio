@@ -40,6 +40,9 @@ def export(record, fmt, original, idx, status):
             + html.escape(txt)
             + "</pre>"
         )
+    if original:
+        from .table_import import corrected
+        xml = corrected(xml)
     ts = tables(ET.fromstring(xml))
     if idx < 0 or idx >= len(ts):
         raise ValueError(tr2("Kies een bestaande tabel|Select an existing table"))

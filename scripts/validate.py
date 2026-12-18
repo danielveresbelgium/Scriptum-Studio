@@ -3,7 +3,7 @@ import os,sys,subprocess,tempfile,hashlib,zipfile,ctypes,time,json,statistics
 from pathlib import Path
 from ctypes import wintypes as W
 edition=sys.argv[1] if len(sys.argv)>1 else "Standalone"
-archive=next(Path("dist/0.6.0-beta").glob(f"*-0.6.0-beta-{edition}-Windows-x64.zip"))
+archive=next(Path("dist/0.6.1-beta").glob(f"*-0.6.1-beta-{edition}-Windows-x64.zip"))
 assert hashlib.sha256(archive.read_bytes()).hexdigest()==archive.with_suffix(".zip.sha256").read_text().split()[0]
 user=ctypes.windll.user32
 callback=ctypes.WINFUNCTYPE(W.BOOL,W.HWND,W.LPARAM)

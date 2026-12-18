@@ -1,7 +1,7 @@
 # Installation on Windows x64
 
 1. Visit [Releases](https://github.com/danielveresbelgium/Scriptum-Studio/releases). Download the Standalone ZIP and SHA256SUMS.txt. The source archives do not include a Windows executable.
-2. Run `Get-FileHash .\Scriptum-Studio-0.6.0-beta-Standalone-Windows-x64.zip -Algorithm SHA256` in PowerShell in your download folder. Compare every digit with the matching line. Stop if they differ.
+2. Run `Get-FileHash .\Scriptum-Studio-0.6.1-beta-Standalone-Windows-x64.zip -Algorithm SHA256` in PowerShell in your download folder. Compare every digit with the matching line. Stop if they differ.
 3. Extract the entire folder into a writable location. Keep OCRClient.exe, Licenses and _internal together with ScriptumStudio.exe. Open ScriptumStudio.exe.
 4. Open an image with Ctrl+O. Save a project before closing. Keep the original file at the same path.
 

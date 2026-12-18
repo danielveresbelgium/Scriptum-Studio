@@ -2,7 +2,7 @@
 
 **Restore a scan, transcribe the page and publish both together.** Scriptum Studio is a Windows desktop application by Daniel Vinck for historical manuscripts, family archives and other scanned documents. Compare each reading with its source and keep corrections in a project.
 
-**[Download the recommended Standalone ZIP for Windows x64](https://github.com/danielveresbelgium/Scriptum-Studio/releases/download/v0.6.0-beta/Scriptum-Studio-0.6.0-beta-Standalone-Windows-x64.zip)**  
+**[Download the recommended Standalone ZIP for Windows x64](https://github.com/danielveresbelgium/Scriptum-Studio/releases/download/v0.6.1-beta/Scriptum-Studio-0.6.1-beta-Standalone-Windows-x64.zip)**<br>
 [Download the latest release and checksums](https://github.com/danielveresbelgium/Scriptum-Studio/releases) · [Installation](docs/INSTALLATION.md) · [AI setup](docs/AI-CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 ![Main window with a garden journal open](docs/images/main.png)
@@ -40,7 +40,8 @@ Includes the external workflow and an optional worker for an existing Churro OCR
 | Provider | Evidence |
 | --- | --- |
 | Unsloth Desktop | Successful practical tests reported by the author with Stanford Churro-3B and Gemma 4. |
-| Strata Desktop, LM Studio, Ollama, llama.cpp server and custom OpenAI-compatible servers | Connection presets only. Image input, streaming and model support need verification with your installation. |
+| Strata Desktop | Live selection OCR with Qwen4-35B-A3B UD-IQ4_XS using Generic Vision OCR and Historical Table OCR on a synthetic register. |
+| LM Studio, Ollama, llama.cpp server and custom OpenAI-compatible servers | Connection presets only. Image input, streaming and model support need verification with your installation. |
 
 ### Configuring an AI connection
 
@@ -56,7 +57,7 @@ Start with Stanford Churro-3B for structured historical transcription or a visio
 
 ## Screenshots and workflow
 
-These are captures of the actual application. The fictional garden journal uses a handwriting font. Its transcript was entered for demonstration and does not measure OCR accuracy.
+These captures show the actual application. The garden journal uses a handwriting font and a manually entered transcript. The register example shows a separate live OCR test.
 
 ### Full page OCR
 
@@ -73,6 +74,19 @@ Choose the selection tool, drag around the passage and run **Selection**. Leave 
 ### Both Parts
 
 Choose a vertical or horizontal split and move the divider into the gutter. **Both parts** runs left then right or top then bottom. Check the boundary for words cut in two.
+
+### Transcribe a historical register
+
+1. Choose a configured external vision server and **Historical Table OCR**. Select a few complete rows, including the column headings and the outer edges of the register.
+2. Run **Selection**. In **Table**, check each row against the scan. Pay special attention to empty surname and date fields. The prompt asks the model to mark illegible writing with `[?]`.
+3. Correct cells, add or move rows and set each row’s review status. **Original XML** retains the original response in Studio’s XML format. Table edits update **Corrected XML**.
+4. Save the project. Press **Ctrl+E** and select the corrected transcript. Choose **Transcript only** for CSV or Excel CSV of the active table. PDF, DOCX and HTML can show the table alongside the scan.
+
+![Selection OCR with four register columns and blank cells preserved](docs/images/historical-table.png)
+
+This capture shows live Qwen4 output on a fictional register set in a handwriting font. Check the [profile guide](docs/OCR-MODELS.md) before processing a collection.
+
+**Already have a transcript?** If the Table tab has no rows, try **Detect table from transcript**. It works locally, including on older projects. **Convert text to table** lets you choose a separator. Check manual boundaries before accepting the result as accurate. **Transcribe as table** asks for confirmation before starting a new external request.
 
 ### Document restoration
 

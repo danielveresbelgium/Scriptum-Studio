@@ -1,5 +1,6 @@
 import copy
 from .brand import APP
+from .table_import import convert, transcript, corrected
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QTextCursor
@@ -27,6 +28,71 @@ from .translations import STATES, statuses, tr2
 
 
 class Editor:
+    def table_message(self):
+        empty = not self.grid.rowCount() or not self.grid.columnCount()
+        self.table_actions.setVisible(empty)
+        self.grid.setVisible(not empty)
+        if empty:
+            msg = (
+                "Geen tabel gevonden. Zoek naar XML, HTML, Markdown of tabs. Gebruik handmatige omzetting bij tekstkolommen.|No table found. Detect XML, HTML, Markdown or tabs, or convert text columns manually."
+                if self.rec else
+                "Open een transcriptie of selecteer een scan voor tabelherkenning.|Open a transcript or select a scan for table recognition."
+            )
+        elif self.ts[self.t].get("review"):
+            msg = "Handmatige indeling. Controleer alle celgrenzen.|Manual layout. Verify every cell boundary."
+        elif self.ts[self.t].get("source"):
+            msg = "Tabel herkend. Controleer de cellen met het origineel.|Table detected. Compare cells with the original."
+        else:
+            msg = ""
+        self.table_hint.setText(tr2(msg) if msg else "")
+        self.table_hint.setVisible(bool(msg))
+
+    def detect_table(self, manual=False):
+        if not self.rec or self.busy:
+            return self.warn("Kies eerst een voltooide transcriptie.|Choose a completed transcript first.")
+        if self.rec.get("pending"):
+            return self.warn("Pas eerst de XML toe.|Apply XML first.")
+        mode = "auto"
+        if manual:
+            labels = [tr2(x) for x in (
+                "Twee of meer spaties|Two or more spaces", "Tabs", "Puntkomma|Semicolon",
+                "Verticale streep|Vertical bar", "Eén kolom, één rij per regel|One column, one row per line")]
+            label, ok = QInputDialog.getItem(self, APP, tr2("Scheiding|Separator"), labels, 0, False)
+            if not ok:
+                return
+            mode = ["spaces", "\t", ";", "|", "lines"][labels.index(label)]
+        text = self.rec["text"] if self.rec["independent"] else transcript(self.rec["xml"])
+        xml = (convert(text, mode) if manual or self.rec["independent"]
+               else corrected(self.rec["xml"]))
+        ts = tables(parse(xml)) if xml else []
+        if not ts or not grid(ts[0]):
+            return self.warn("Geen eenduidige tabel. Controleer de scheidingstekens of kies één kolom.|No consistent table. Check delimiters or choose one column.")
+        rows = grid(ts[0])
+        if not self.ask(f"{len(rows)} × {len(rows[0])}  " + "Vervang de werktekst en werk-XML door deze tabel? Het origineel blijft bewaard. Controleer alle cellen.|Replace working text and XML with this table? The original is retained. Verify all cells." +
+                        f"\n{len(rows)} × {len(rows[0])}"):
+            return
+        self.checkpoint()
+        self.rec.update(xml=xml, text=readable(xml), independent=False, rows={})
+        for link in self.rec["links"]:
+            link.pop("cell", None)
+        self.project["status"] = 0
+        self.status.setCurrentIndex(0)
+        self.load_record()
+        self.mark("table conversion")
+
+    def transcribe_table(self):
+        if self.busy or not self.im:
+            return self.warn("Open eerst een scan.|Open a scan first.")
+        picker = self.batch.picker
+        if not picker.combo.currentData():
+            return self.warn("Kies eerst een externe OCR-provider.|Choose an external OCR provider first.")
+        crop = bool(self.view.box)
+        question = ("Selectie opnieuw verwerken met Historical Table OCR?|Run Historical Table OCR on the selection?"
+                    if crop else "Volledige pagina verwerken met Historical Table OCR?|Run Historical Table OCR on the full page?")
+        if self.ask(question):
+            picker.variant.setCurrentText("Historical Table OCR")
+            self.start("crop" if crop else "page")
+
     def text_change(self):
         if not self.lock and self.rec:
             self.rec.update(text=self.text.toPlainText(), independent=True)
@@ -128,6 +194,7 @@ class Editor:
             for j in range(g.columnCount()):
                 g.setColumnWidth(j, min(300, max(90, g.columnWidth(j))))
             g.resizeRowsToContents()
+        self.table_message()
         self.lock = False
 
     def current(self, i, j, *args):
@@ -164,6 +231,7 @@ class Editor:
         )
         if stack and self.rec:
             other.append(copy.deepcopy(self.rec))
+            self.rec.clear()
             self.rec.update(stack.pop())
             self.load_record()
             self.mark("redo" if redo else "undo")
